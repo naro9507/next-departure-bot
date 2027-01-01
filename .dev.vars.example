@@ -1,0 +1,8 @@
+# ローカル開発用 (bun run dev)。cp .dev.vars.example .dev.vars で作成する。.dev.vars は .gitignore 済み。
+# ローカル DB を使うなら: turso dev --db-file local.db を別ターミナルで起動し、URL を http://127.0.0.1:8080 にする
+TURSO_DATABASE_URL=http://127.0.0.1:8080
+TURSO_AUTH_TOKEN=dummy
+LINE_CHANNEL_SECRET=dev-line-secret
+LINE_CHANNEL_ACCESS_TOKEN=dev-line-token
+ALEXA_APP_ID=
+ADMIN_API_TOKEN=dev-admin-token

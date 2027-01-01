@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-LINE・Alexa からバス発車時刻を問い合わせるボット。Cloudflare Workers + Turso (libSQL) で動作する。
+LINE・Alexa からバス発車時刻を問い合わせるボット。Cloudflare Workers (`*.workers.dev`) + Turso (libSQL) の無料枠で動作する。セットアップは `bun run setup`。
 
 ## ルール一覧
 
@@ -29,7 +29,7 @@ LINE・Alexa からバス発車時刻を問い合わせるボット。Cloudflare
 | `GET` | `/search?busStopId=1` | 次の発車時刻 (JSON) |
 | `POST` | `/line` | LINE Webhook |
 | `POST` | `/alexa` | Alexa スキル |
-| `GET` | `/admin` | 管理画面 (IP 制限あり) |
+| `GET` | `/admin` | 管理画面 (パスキーでログイン) |
 | `GET` | `/admin/api/auth/status` | パスキー登録状態確認 |
 | `POST` | `/admin/api/auth/register/start` | パスキー登録開始 (Bearer bootstrap) |
 | `POST` | `/admin/api/auth/register/finish` | パスキー登録完了 |

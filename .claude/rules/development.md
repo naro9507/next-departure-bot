@@ -3,6 +3,7 @@
 ## コマンド一覧
 
 ```bash
+bun run setup        # 本番環境のセットアップ (DB 作成・スキーマ・デプロイ・シークレット)
 bun run dev          # ローカル開発サーバー起動 (wrangler dev)
 bun run deploy       # Cloudflare Workers にデプロイ
 bun run lint         # oxlint でコードチェック
@@ -44,9 +45,9 @@ bun run test        # テストがすべて通ること
 
 | フック | 動作 |
 |-------|------|
-| Stop: `.claude/hooks/check-docs-sync.sh` | `src/`・`terraform/` の最新コミットが docs 側に未反映のときだけ `/sync-docs` を促す。反映不要なら `/sync-docs` が `.git/claude-docs-synced` に記録し、同じ変更では再び促さない |
+| Stop: `.claude/hooks/check-docs-sync.sh` | `src/`・`scripts/`・`wrangler.jsonc` の最新コミットが docs 側に未反映のときだけ `/sync-docs` を促す。反映不要なら `/sync-docs` が `.git/claude-docs-synced` に記録し、同じ変更では再び促さない |
 
-`.claude/settings.json` の `permissions` で、チェック系コマンドを許可し、シークレットのファイル（`.dev.vars`・`terraform.tfvars`・tfstate）の読み取りを禁止している。
+`.claude/settings.json` の `permissions` で、チェック系コマンドを許可し、シークレットのファイル（`.dev.vars`・`.prod.vars`）の読み取りと `wrangler secret` の実行を禁止している。
 
 ## LINE / Alexa のローカルテスト
 
@@ -58,5 +59,5 @@ bun run test        # テストがすべて通ること
 ```bash
 turso db shell <db-name>
 # または
-terraform output -raw turso_database_url | xargs turso db shell
+turso db shell next-departure-bot
 ```

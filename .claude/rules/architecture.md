@@ -11,7 +11,7 @@
 | バリデーション | Zod v4 | |
 | Lint | oxlint | Biome / ESLint は使わない |
 | Format | dprint | Prettier / Biome は使わない |
-| インフラ | Terraform | |
+| セットアップ | `bun run setup`（turso CLI + wrangler） | 無料枠・独自ドメインなしで運用する。Terraform は使わない |
 
 ## ルーティング規約
 
@@ -36,31 +36,29 @@ export async function handleXxx(req: IRequest, env: Env): Promise<Response>
 
 | シークレット | 管理方法 |
 |------------|---------|
-| Workers シークレット | Terraform (`terraform/secrets.tf`) で管理 |
+| Workers シークレット | `.prod.vars`（git 管理外）→ `bun run setup` が `wrangler secret bulk` で設定 |
 | ローカル開発 | `.dev.vars` (git 管理外) |
 
 新しいシークレットを追加するときは必ず以下の 3 箇所を更新する:
 1. `src/types.ts` の `Env` インターフェース
-2. `terraform/variables.tf` の variable 定義
-3. `terraform/secrets.tf` の `local.worker_secrets`
+2. `scripts/setup.ts` の `REQUIRED_VARS` / `OPTIONAL_VARS`
+3. `.prod.vars.example` と `.dev.vars.example`
 
 ## インフラ管理の方針
 
 | 対象 | ツール |
 |------|--------|
-| Worker スクリプト本体 | `bun run deploy` (Wrangler) |
-| Turso DB / トークン | Terraform |
-| Cloudflare WAF ルール | Terraform |
-| Workers シークレット | Terraform |
+| Worker スクリプト本体 | `bun run deploy` (Wrangler)。公開先は `*.workers.dev`（`wrangler.jsonc` の `workers_dev: true`） |
+| Turso DB / トークン | turso CLI（`bun run setup`） |
+| DB スキーマ | drizzle-kit push（`bun run setup` / `bun run db:push`） |
+| Workers シークレット | `wrangler secret bulk`（`bun run setup`） |
 
-**初回デプロイの順序**: `bun run deploy` → `terraform apply` → `bun run db:push`
-
-Workers シークレットはスクリプトが存在してから設定できるため、初回のみ Wrangler が先。
+**初回**: `bun run setup` が DB 作成 → スキーマ → デプロイ → シークレットの順に行う（シークレットはスクリプトが存在してから設定できるため、デプロイが先）。
+`scripts/setup.ts` は何度実行しても安全にする（既存の DB は作り直さない）。外部コマンドは `TURSO_BIN` / `WRANGLER_BIN` / `DB_PUSH_BIN` で差し替えてテストできるようにしておく。
 
 ## `/admin` セキュリティ
 
-- IP 制限は Cloudflare WAF カスタムルールで行う（コードで実装しない）
-- 許可 IP は `terraform/terraform.tfvars` の `admin_allowed_ips` で管理
+- 独自ドメインを使わないため WAF による IP 制限はしない。コードでも IP 制限は実装しない
 - エンドポイント認証は **パスキー (WebAuthn / FIDO2)** + **HttpOnly Cookie セッション**
   - Bearer Token 認証は廃止済み（`ADMIN_API_TOKEN` は初回パスキー登録のブートストラップ用のみ）
   - 認証ライブラリ: `@simplewebauthn/server`（Cloudflare Workers 対応、Web Crypto API 使用）

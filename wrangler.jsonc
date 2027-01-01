@@ -3,11 +3,11 @@
 	"name": "next-departure-bot",
 	"main": "src/index.ts",
 	"compatibility_date": "2025-07-30",
-	// Secrets (set via `wrangler secret put <NAME>` or .dev.vars for local dev):
-	//   TURSO_DATABASE_URL    - Turso DB URL (libsql://...)
-	//   TURSO_AUTH_TOKEN      - Turso auth token
-	//   LINE_CHANNEL_SECRET   - LINE channel secret for webhook signature verification
-	//   LINE_CHANNEL_ACCESS_TOKEN - LINE channel access token for sending messages
-	//   ALEXA_APP_ID          - Alexa skill application ID
-	//   ADMIN_API_TOKEN       - Bearer token for admin API
+	// 独自ドメインなし (無料) で https://<name>.<subdomain>.workers.dev に公開する
+	"workers_dev": true,
+	// Secrets は bun run setup が wrangler secret bulk で設定する (.prod.vars.example 参照):
+	//   TURSO_DATABASE_URL / TURSO_AUTH_TOKEN   - setup が turso CLI で作成
+	//   LINE_CHANNEL_SECRET / LINE_CHANNEL_ACCESS_TOKEN
+	//   ALEXA_APP_ID                            - 空なら ID を検証しない
+	//   ADMIN_API_TOKEN                         - 初回パスキー登録用 (セッション署名鍵も兼ねる)
 }

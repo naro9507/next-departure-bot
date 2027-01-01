@@ -33,16 +33,16 @@ test/                      # bun test のユニットテスト (tsc の対象外
 ├── lineMessages.test.ts
 ├── timeTable.test.ts      # インメモリ libSQL で次発検索・削除・一括登録の SQL を検証
 ├── alexa.test.ts          # DB を使わない経路のみ
+├── setup.test.ts          # scripts/setup.ts の .prod.vars 読み込み
 ├── app.test.ts            # ルーター経由の結合テスト (search / LINE / Alexa / 管理 API / 認証)
 └── helpers/testDb.ts      # インメモリ libSQL (全テーブル) を作るヘルパー
 
-terraform/
-├── providers.tf           # cloudflare ~>5.0, turso-dev/turso ~>0.1
-├── variables.tf           # 全入力変数の定義
-├── turso.tf               # Turso DB リソース + Worker 用トークン
-├── waf.tf                 # /admin の IP 制限 WAF カスタムルール
-├── secrets.tf             # Workers シークレット (for_each)
-└── outputs.tf             # DB URL / token / WAF ruleset ID
+scripts/
+└── setup.ts               # bun run setup: Turso DB 作成・スキーマ適用・デプロイ・シークレット設定
+
+.prod.vars.example         # 本番シークレットのひな形 (.prod.vars は git 管理外)
+.dev.vars.example          # ローカル開発用のひな形 (.dev.vars は git 管理外)
+wrangler.jsonc             # Worker 設定 (workers_dev: true)
 
 .claude/
 ├── rules/                 # Claude が自動で読み込むルールファイル群
@@ -58,7 +58,7 @@ terraform/
 
 1. `src/handlers/` に新しいハンドラファイルを作成
 2. `src/index.ts` にルートを追加
-3. 新しいシークレットが必要なら `src/types.ts` / `terraform/variables.tf` / `terraform/secrets.tf` を更新
+3. 新しいシークレットが必要なら `src/types.ts` / `scripts/setup.ts` / `.prod.vars.example`・`.dev.vars.example` を更新
 
 ## DB スキーマ
 

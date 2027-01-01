@@ -8,14 +8,11 @@ Alpine.js を使ったシングルページアプリ。HTML は `src/handlers/ad
 
 ## アクセス制御
 
-2 段階の保護を行う。
-
 | レイヤー | 方法 | 設定場所 |
 |---------|------|---------|
-| IP 制限 | Cloudflare WAF カスタムルール | `terraform/waf.tf` の `admin_allowed_ips` |
 | 認証 | パスキー (WebAuthn) + HttpOnly Cookie セッション（24 時間） | `passkey_credentials` テーブル / `ADMIN_API_TOKEN` |
 
-IP 制限はコード側では実装しない。WAF がブロックするため Workers まで到達しない。
+独自ドメインを使わない（`*.workers.dev`）ため、WAF による IP 制限はしない。コード側でも IP 制限は実装しない。
 
 ---
 

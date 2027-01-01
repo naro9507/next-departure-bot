@@ -14,8 +14,7 @@
     ],
     "deny": [
       "Read(./.dev.vars)",
-      "Read(./terraform/terraform.tfvars)",
-      "Read(./terraform/*.tfstate*)",
+      "Read(./.prod.vars)",
       "Bash(wrangler secret:*)"
     ]
   },

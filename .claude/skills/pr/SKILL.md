@@ -27,7 +27,7 @@ git diff origin/main...HEAD
   - 変更の種類: 該当するものにチェック
   - 動作確認: 実際に実行したチェックとテスト件数。実機で確認していないもの（LINE・Alexa・本番 Turso など）はそう書く
   - 確認事項: 該当する項目にチェック
-- 技術用語（Terraform、Cloudflare Workers など）は英語のままでよい
+- 技術用語（Cloudflare Workers、Turso など）は英語のままでよい
 
 ## 4. 作成する
 

@@ -1,70 +1,57 @@
 # セットアップ
 
+無料枠だけで動かす（独自ドメイン不要）。Terraform は使わない。
+
 ## 必要なアカウント・ツール
 
-- [Cloudflare](https://cloudflare.com) アカウント（Workers・WAF 用）
-- [Turso](https://turso.tech) アカウント（DB 用）
-- [Terraform](https://terraform.io) CLI
+- [Cloudflare](https://cloudflare.com) アカウント（Workers 用。無料）
+- [Turso](https://turso.tech) アカウント（DB 用。無料）と turso CLI
 - [Bun](https://bun.sh) ランタイム
+- LINE 公式アカウント + LINE Developers（Messaging API）
+- Alexa を使う場合のみ Amazon 開発者アカウント
 
 ## 初回セットアップ手順
 
-Workers シークレットはスクリプトが存在してから設定できるため、順番が重要。
-
 ```bash
-# 1. 依存パッケージのインストール
 bun install
-
-# 2. Worker スクリプトを先にデプロイ（空の状態でよい）
-bun run deploy
-
-# 3. Terraform でインフラを構築（Turso DB・WAF・シークレット）
-cp terraform/terraform.tfvars.example terraform/terraform.tfvars
-# terraform.tfvars を編集して各値を入力
-cd terraform && terraform init && terraform apply
-
-# 4. DB スキーマを Turso に適用
-TURSO_DATABASE_URL=$(terraform output -raw turso_database_url) \
-TURSO_AUTH_TOKEN=$(terraform output -raw turso_auth_token) \
-bun run db:push
+turso auth login
+bunx wrangler login
+cp .prod.vars.example .prod.vars   # LINE の値を記入
+bun run setup                      # DB 作成 → スキーマ → デプロイ → シークレット
 ```
 
-## ローカル開発の環境変数
+処理の詳細は `docs/infrastructure.md`。
 
-`.dev.vars` を作成（git 管理外）:
+## 環境変数ファイル
 
-```
-TURSO_DATABASE_URL=libsql://...
-TURSO_AUTH_TOKEN=...
-LINE_CHANNEL_SECRET=...
-LINE_CHANNEL_ACCESS_TOKEN=...
-ALEXA_APP_ID=...
-ADMIN_API_TOKEN=your-strong-random-token
-```
+| ファイル | 用途 | git |
+|---------|------|-----|
+| `.prod.vars` | 本番のシークレット（`bun run setup` が読む） | 管理外 |
+| `.dev.vars` | ローカル開発（`bun run dev` が読む） | 管理外 |
+| `.prod.vars.example` / `.dev.vars.example` | ひな形 | 管理 |
 
 ## シークレット管理の方針
 
 | 用途 | 管理方法 |
 |------|---------|
-| 本番環境 | Terraform (`terraform/secrets.tf`) |
-| ローカル開発 | `.dev.vars`（git 管理外） |
+| 本番環境 | `.prod.vars` → `bun run setup`（`wrangler secret bulk`） |
+| ローカル開発 | `.dev.vars` |
 
-新しいシークレットを追加する場合は必ず以下の 3 箇所を同時に更新する:
+新しいシークレットを追加する場合は必ず以下を同時に更新する:
 1. `src/types.ts` の `Env` インターフェース
-2. `terraform/variables.tf` の `variable` 定義
-3. `terraform/secrets.tf` の `local.worker_secrets`
+2. `scripts/setup.ts` の `REQUIRED_VARS` または `OPTIONAL_VARS`
+3. `.prod.vars.example` と `.dev.vars.example`
 
 ## インフラ管理の役割分担
 
 | 対象 | ツール | コマンド |
 |------|--------|---------|
 | Worker スクリプト | Wrangler | `bun run deploy` |
-| Turso DB + トークン | Terraform | `terraform apply` |
-| Cloudflare WAF | Terraform | `terraform apply` |
-| Workers シークレット | Terraform | `terraform apply` |
+| Turso DB + トークン | turso CLI | `bun run setup` |
+| DB スキーマ | drizzle-kit | `bun run setup`（または `bun run db:push`） |
+| Workers シークレット | Wrangler | `bun run setup --secrets-only` |
 
-## WAF 設定
+## 管理画面の保護
 
-`/admin` および `/admin/api/*` へのアクセスは Cloudflare WAF カスタムルールで許可 IP 以外をブロックする。
-許可 IP の変更は `terraform/terraform.tfvars` の `admin_allowed_ips` を編集して `terraform apply`。
-**コード側で IP 制限を実装しない**（WAF に任せる）。
+独自ドメインがないため WAF による IP 制限はしない。パスキー + HttpOnly Cookie セッションで保護する。
+コード側で IP 制限を実装しない（将来ドメインを使うときは Cloudflare WAF で重ねる）。

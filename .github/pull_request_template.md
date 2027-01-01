@@ -11,7 +11,7 @@
 - [ ] バグ修正
 - [ ] リファクタリング
 - [ ] ドキュメント
-- [ ] インフラ / 設定変更
+- [ ] セットアップ / 設定変更
 - [ ] その他（　　　　　）
 
 ## 動作確認
@@ -25,7 +25,7 @@
 
 ## 確認事項
 
-- [ ] 新しいシークレットを追加した場合、`src/types.ts` / `terraform/variables.tf` / `terraform/secrets.tf` を更新した
+- [ ] 新しいシークレットを追加した場合、`src/types.ts` / `scripts/setup.ts` / `.prod.vars.example`・`.dev.vars.example` を更新した
 - [ ] ハンドラのシグネチャが `(req: IRequest, env: Env) => Promise<Response>` になっている
 - [ ] `@libsql/client/web` を使用している（Node.js 版は Workers 非対応）
 - [ ] JST 時刻の取得に `getJSTTime()` を使用している（直接 `new Date()` を使っていない）

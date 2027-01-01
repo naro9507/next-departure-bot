@@ -1,0 +1,13 @@
+# 本番用の値。cp .prod.vars.example .prod.vars で作成し、bun run setup を実行する。
+# .prod.vars は .gitignore 済み (コミットされない)。
+# TURSO_DATABASE_URL / TURSO_AUTH_TOKEN は setup が turso CLI で作るので書かなくてよい。
+
+# LINE Developers Console → チャネル → Messaging API / チャネル基本設定
+LINE_CHANNEL_SECRET=your-line-channel-secret
+LINE_CHANNEL_ACCESS_TOKEN=your-line-channel-access-token
+
+# Alexa スキル ID (amzn1.ask.skill.xxxx)。使わなければ空のまま
+ALEXA_APP_ID=
+
+# 初回のパスキー登録用トークン。空なら setup がランダムに生成してここに書き込む
+ADMIN_API_TOKEN=

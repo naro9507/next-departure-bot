@@ -8,5 +8,5 @@
 		"lib": ["ESNext"],
 		"types": ["@cloudflare/workers-types"]
 	},
-	"exclude": ["test", "node_modules"]
+	"exclude": ["test", "scripts", "node_modules"]
 }

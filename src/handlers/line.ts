@@ -1,13 +1,15 @@
 import type { IRequest } from "itty-router";
 import { createDb, type Db } from "../db/client";
-import {
-	getAllBusStops,
-	getBusStopById,
-	getNextDeparture,
-} from "../repository/timeTable";
+import { getAllBusStops, getUpcomingDepartures } from "../repository/timeTable";
 import type { Env } from "../types";
+import {
+	busStopListMessage,
+	departureMessage,
+	noMoreBusMessage,
+	notFoundMessage,
+} from "../utils/lineMessages";
 import { parseBusStopId } from "../utils/parseBusStopId";
-import { formatTime, getJSTTime } from "../utils/time";
+import { getJSTTime } from "../utils/time";
 
 function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> | null {
 	try {
@@ -47,9 +49,11 @@ interface LineEvent {
 	message?: LineTextMessage | { type: string };
 }
 
+type LineMessage = Record<string, unknown>;
+
 async function sendReply(
 	replyToken: string,
-	text: string,
+	message: LineMessage,
 	accessToken: string,
 ): Promise<void> {
 	const res = await fetch("https://api.line.me/v2/bot/message/reply", {
@@ -60,7 +64,7 @@ async function sendReply(
 		},
 		body: JSON.stringify({
 			replyToken,
-			messages: [{ type: "text", text }],
+			messages: [message],
 		}),
 	});
 	if (!res.ok) {
@@ -78,24 +82,23 @@ function isTextMessageEvent(
 		&& event.message?.type === "text";
 }
 
-async function buildReplyText(db: Db, message: string): Promise<string> {
-	const busStopId = parseBusStopId(message);
+/** 次のバスのカードに並べる便数 (次の便 + その後) */
+const UPCOMING_COUNT = 4;
 
-	if (busStopId === null) {
-		const stops = await getAllBusStops(db);
-		const list = stops.map((s) => `${s.id}: ${s.name}`).join("\n");
-		return `バス停番号を送ってください\n${list}`;
-	}
+async function buildReply(db: Db, text: string): Promise<LineMessage> {
+	const busStopId = parseBusStopId(text);
+	const stops = await getAllBusStops(db);
 
-	const busStop = await getBusStopById(db, busStopId);
-	if (!busStop) {
-		return `${busStopId}番のバス停は見つかりませんでした。\n「一覧」と送るとバス停の一覧を表示します`;
-	}
+	if (busStopId === null) return busStopListMessage(stops);
 
-	const next = await getNextDeparture(db, busStopId, getJSTTime());
-	return next
-		? `${busStop.name}の次のバス: ${formatTime(next.hour, next.minute)}発`
-		: `${busStop.name}の本日の残りのバスはありません`;
+	const busStop = stops.find((s) => s.id === busStopId);
+	if (!busStop) return notFoundMessage(busStopId, stops);
+
+	const now = getJSTTime();
+	const departures = await getUpcomingDepartures(db, busStopId, now, UPCOMING_COUNT);
+	return departures.length > 0
+		? departureMessage(busStop, departures, now, stops)
+		: noMoreBusMessage(busStop, now, stops);
 }
 
 export async function handleLine(req: IRequest, env: Env): Promise<Response> {
@@ -119,8 +122,8 @@ export async function handleLine(req: IRequest, env: Env): Promise<Response> {
 	for (const event of webhook.events ?? []) {
 		if (!isTextMessageEvent(event)) continue;
 		try {
-			const text = await buildReplyText(db, event.message.text);
-			await sendReply(event.replyToken, text, env.LINE_CHANNEL_ACCESS_TOKEN);
+			const message = await buildReply(db, event.message.text);
+			await sendReply(event.replyToken, message, env.LINE_CHANNEL_ACCESS_TOKEN);
 		} catch (e) {
 			// 1 件の失敗 (DB / 返信 API の通信エラー) で他のイベントを止めず、LINE には 200 を返す
 			// oxlint-disable-next-line no-console

@@ -11,30 +11,43 @@ export interface Departure {
 
 const MINUTES_PER_DAY = 24 * 60;
 
+const toMinutes = (d: Departure) => d.hour * 60 + d.minute;
+
 /**
- * 今日のダイヤの候補と、前日ダイヤの深夜便 (hour >= 24) の候補から早い方を選ぶ。
- * 前日ダイヤの便は今日の暦日基準 (hour - 24) に直して返す。
+ * 今日のダイヤの便と、前日ダイヤの深夜便 (hour >= 24) を早い順に並べて最大 limit 件返す。
+ * 前日ダイヤの便は今日の暦日基準 (hour - 24) に直す。
  */
+export function mergeDepartures(
+	today: Departure[],
+	fromPreviousDay: Departure[],
+	limit: number,
+): Departure[] {
+	const prev = fromPreviousDay.map((d) => ({ hour: d.hour - 24, minute: d.minute }));
+	return [...prev, ...today]
+		.sort((a, b) => toMinutes(a) - toMinutes(b))
+		.slice(0, limit);
+}
+
+/** 2 つの候補から早い方を選ぶ (mergeDepartures の 1 件版) */
 export function pickNextDeparture(
 	today: Departure | null,
 	fromPreviousDay: Departure | null,
 ): Departure | null {
-	const prev = fromPreviousDay
-		? { hour: fromPreviousDay.hour - 24, minute: fromPreviousDay.minute }
-		: null;
-	if (!today) return prev;
-	if (!prev) return today;
-	const toMin = (d: Departure) => d.hour * 60 + d.minute;
-	return toMin(prev) <= toMin(today) ? prev : today;
+	return mergeDepartures(
+		today ? [today] : [],
+		fromPreviousDay ? [fromPreviousDay] : [],
+		1,
+	)[0] ?? null;
 }
 
-async function findFirstAfter(
+async function findAfter(
 	db: Db,
 	busStopId: number,
 	dayType: DayType,
 	afterMinutes: number,
-): Promise<Departure | null> {
-	const rows = await db
+	limit: number,
+): Promise<Departure[]> {
+	return db
 		.select({ hour: timetable.hour, minute: timetable.minute })
 		.from(timetable)
 		.where(
@@ -45,32 +58,42 @@ async function findFirstAfter(
 			),
 		)
 		.orderBy(asc(timetable.hour), asc(timetable.minute))
-		.limit(1);
-	return rows[0] ?? null;
+		.limit(limit);
 }
 
 /**
- * 次の発車時刻を返す。
+ * これから発車する便を早い順に最大 limit 件返す。
  * 日付をまたいだ直後 (例: 0:10) は、前日ダイヤの 24:xx 便も候補に含める。
  */
+export async function getUpcomingDepartures(
+	db: Db,
+	busStopId: number,
+	now: JSTTime,
+	limit: number,
+): Promise<Departure[]> {
+	const nowMinutes = now.hour * 60 + now.minute;
+
+	const [today, fromPreviousDay] = await Promise.all([
+		findAfter(db, busStopId, now.dayType, nowMinutes, limit),
+		findAfter(
+			db,
+			busStopId,
+			now.previousDayType,
+			nowMinutes + MINUTES_PER_DAY,
+			limit,
+		),
+	]);
+
+	return mergeDepartures(today, fromPreviousDay, limit);
+}
+
+/** 次の発車時刻を返す */
 export async function getNextDeparture(
 	db: Db,
 	busStopId: number,
 	now: JSTTime,
 ): Promise<Departure | null> {
-	const nowMinutes = now.hour * 60 + now.minute;
-
-	const [today, fromPreviousDay] = await Promise.all([
-		findFirstAfter(db, busStopId, now.dayType, nowMinutes),
-		findFirstAfter(
-			db,
-			busStopId,
-			now.previousDayType,
-			nowMinutes + MINUTES_PER_DAY,
-		),
-	]);
-
-	return pickNextDeparture(today, fromPreviousDay);
+	return (await getUpcomingDepartures(db, busStopId, now, 1))[0] ?? null;
 }
 
 export async function getBusStopById(db: Db, id: number) {

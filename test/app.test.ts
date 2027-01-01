@@ -130,7 +130,8 @@ async function lineSign(body: string, secret = env.LINE_CHANNEL_SECRET) {
 }
 
 describe("POST /line", () => {
-	const replies: { token: string; text: string; auth: string }[] = [];
+	// text は Flex Message なら altText (通知・トーク一覧に出る文言)
+	const replies: { token: string; text: string; auth: string; message: any }[] = [];
 	const realFetch = globalThis.fetch;
 
 	beforeEach(() => {
@@ -141,7 +142,8 @@ describe("POST /line", () => {
 			const body = JSON.parse(String(init?.body));
 			replies.push({
 				token: body.replyToken,
-				text: body.messages[0].text,
+				text: body.messages[0].altText ?? body.messages[0].text,
+				message: body.messages[0],
 				auth: new Headers(init?.headers).get("Authorization") ?? "",
 			});
 			return new Response("{}");
@@ -171,13 +173,14 @@ describe("POST /line", () => {
 		const res = await sendLine([String(id), "１", "一番", "バス停 1", "一覧", "99"]);
 		expect(res.status).toBe(200);
 		expect(replies.map((r) => r.text)).toEqual([
-			"駅前の次のバス: 12:15発",
-			"駅前の次のバス: 12:15発",
-			"駅前の次のバス: 12:15発",
-			"駅前の次のバス: 12:15発",
+			"駅前の次のバス: 12:15発 (あと 15 分)",
+			"駅前の次のバス: 12:15発 (あと 15 分)",
+			"駅前の次のバス: 12:15発 (あと 15 分)",
+			"駅前の次のバス: 12:15発 (あと 15 分)",
 			"バス停番号を送ってください\n1: 駅前",
-			"99番のバス停は見つかりませんでした。\n「一覧」と送るとバス停の一覧を表示します",
+			"99番のバス停は見つかりませんでした。\n下のボタンか「一覧」からバス停を選んでください",
 		]);
+		expect(replies.map((r) => r.message.type)).toEqual(["flex", "flex", "flex", "flex", "flex", "text"]);
 		expect(replies[0].auth).toBe("Bearer line-token");
 		expect(replies.map((r) => r.token)).toEqual(["r0", "r1", "r2", "r3", "r4", "r5"]);
 	});
@@ -187,6 +190,36 @@ describe("POST /line", () => {
 		setSystemTime(new Date("2026-11-21T12:00:00+09:00"));
 		await sendLine(["1"]);
 		expect(replies[0].text).toBe("駅前の本日の残りのバスはありません");
+		expect(replies[0].message.type).toBe("flex");
+	});
+
+	test("カードにバス停名・次の便・その後の便・ボタンが入る", async () => {
+		await seed();
+		await sendLine(["1"]);
+		const msg = replies[0].message;
+		const json = JSON.stringify(msg.contents);
+		expect(json).toContain("駅前");
+		expect(json).toContain("12:00 現在");
+		expect(json).toContain("12:15");
+		expect(json).toContain("その後");
+		// 12:15 の後は 12:45, 23:50, 24:20 (翌日表記)
+		expect(json).toContain("12:45");
+		expect(json).toContain("23:50");
+		expect(json).toContain("00:20(翌日)");
+		// フッターの更新ボタンと、クイックリプライのバス停ボタン
+		expect(msg.contents.footer.contents[0].action).toEqual({ type: "message", label: "更新", text: "1" });
+		expect(msg.quickReply.items.map((i: any) => i.action.label)).toEqual(["駅前", "バス停一覧"]);
+	});
+
+	test("一覧カードはバス停ごとのボタン", async () => {
+		await seed();
+		await admin("POST", "/admin/api/bus-stops", { name: "市役所前" });
+		await sendLine(["一覧"]);
+		const buttons = replies[0].message.contents.body.contents.map((c: any) => c.action);
+		expect(buttons).toEqual([
+			{ type: "message", label: "1. 駅前", text: "1" },
+			{ type: "message", label: "2. 市役所前", text: "2" },
+		]);
 	});
 
 	test("署名が不正なら 401 で返信しない", async () => {

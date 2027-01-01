@@ -12,9 +12,10 @@ src/
 │   ├── holiday.ts         # 日本の祝日判定 (祝日・振替休日・国民の休日、計算式のみ)
 │   ├── parseBusStopId.ts  # LINE メッセージ → バス停 ID (全角・漢数字対応)
 │   ├── parseTimes.ts      # 管理画面の一括登録テキスト → 時刻リスト
+│   ├── lineMessages.ts    # LINE 返信の Flex Message / クイックリプライ組み立て
 │   └── session.ts         # HMAC-SHA256 署名付き HttpOnly Cookie ユーティリティ
 ├── repository/
-│   ├── timeTable.ts       # DB クエリ関数 (次発時刻 [日跨ぎ対応]・バス停/時刻表 CRUD・一括登録)
+│   ├── timeTable.ts       # DB クエリ関数 (次発・後続便 [日跨ぎ対応]・バス停/時刻表 CRUD・一括登録)
 │   └── passkey.ts         # パスキークレデンシャル CRUD
 └── handlers/
     ├── search.ts          # GET /search?busStopId=N
@@ -29,6 +30,7 @@ test/                      # bun test のユニットテスト (tsc の対象外
 ├── time.test.ts           # getJSTTime / formatTime / pickNextDeparture
 ├── parseBusStopId.test.ts
 ├── parseTimes.test.ts
+├── lineMessages.test.ts
 ├── timeTable.test.ts      # インメモリ libSQL で次発検索・削除・一括登録の SQL を検証
 ├── alexa.test.ts          # DB を使わない経路のみ
 ├── app.test.ts            # ルーター経由の結合テスト (search / LINE / Alexa / 管理 API / 認証)

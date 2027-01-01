@@ -8,6 +8,7 @@ import {
 	getBusStopById,
 	getNextDeparture,
 	getTimetableForBusStop,
+	getUpcomingDepartures,
 } from "../src/repository/timeTable";
 import { getJSTTime } from "../src/utils/time";
 import { createTestDb as setupDb } from "./helpers/testDb";
@@ -73,5 +74,21 @@ describe("timeTable repository", () => {
 		const weekday = await getTimetableForBusStop(db, stopId, "weekday");
 		expect(weekday.map((t) => `${t.hour}:${t.minute}`)).toEqual(["8:0"]);
 		expect(await getTimetableForBusStop(db, stopId, "holiday")).toHaveLength(2);
+	});
+
+	test("getUpcomingDepartures: 前日ダイヤの深夜便と今日の便を早い順に", async () => {
+		// 土曜 0:05 → 前日 (平日) 24:20 → 0:20、土曜ダイヤは無し
+		expect(await getUpcomingDepartures(db, stopId, jst("2026-11-21T00:05:00"), 4)).toEqual([{ hour: 0, minute: 20 }]);
+		// 平日 12:00 → 23:50, 24:20 (今日のダイヤ)
+		expect(await getUpcomingDepartures(db, stopId, jst("2026-11-19T12:00:00"), 4)).toEqual([
+			{ hour: 23, minute: 50 },
+			{ hour: 24, minute: 20 },
+		]);
+		// 金曜 0:05 (前日も平日) → 前日の 24:20 → 0:20, 今日の 6:30, 23:50 (limit 3)
+		expect(await getUpcomingDepartures(db, stopId, jst("2026-11-20T00:05:00"), 3)).toEqual([
+			{ hour: 0, minute: 20 },
+			{ hour: 6, minute: 30 },
+			{ hour: 23, minute: 50 },
+		]);
 	});
 });

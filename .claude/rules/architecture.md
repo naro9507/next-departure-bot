@@ -85,7 +85,7 @@ Cloudflare Workers は UTC で動作する。JST 変換は `src/utils/time.ts` �
 直接 `new Date()` から時刻を取得してはいけない（テストでは `getJSTTime(now)` に Date を渡す）。
 
 - `getJSTTime()` は `dayType`（今日）と `previousDayType`（前日）を返す。祝日は `src/utils/holiday.ts` で判定し holiday 扱い
-- 次発検索は `getNextDeparture(db, busStopId, getJSTTime())` を使う。前日ダイヤの 24 時以降の便も自動で考慮される
+- 次発検索は `getNextDeparture(db, busStopId, getJSTTime())`、複数便は `getUpcomingDepartures(db, busStopId, now, limit)` を使う。前日ダイヤの 24 時以降の便も自動で考慮される
 - 表示は `formatTime()`、音声読み上げ（Alexa）は `formatTimeForSpeech()` を使う
 
 ## テスト
@@ -95,6 +95,12 @@ Cloudflare Workers は UTC で動作する。JST 変換は `src/utils/time.ts` �
 - 結合テスト（`test/app.test.ts`）は `mock.module("../src/db/client")` で DB をインメモリ libSQL（`test/helpers/testDb.ts`）に差し替え、`src/index.ts` のルーターに Request を投げる
   - 時刻は `setSystemTime()` で固定、LINE 返信 API は `globalThis.fetch` を差し替えて検証する
   - 管理 API は `createSessionValue(ADMIN_API_TOKEN)` で Cookie を作って呼ぶ
+
+## LINE の返信
+
+- 返信メッセージは `src/utils/lineMessages.ts` の純粋関数で組み立て、ハンドラには JSON を直書きしない
+- Flex Message には必ず `altText`（400 文字以内）を付け、通知だけで内容が分かる文言にする
+- LINE の上限を守る: クイックリプライ 13 件・ラベル 20 文字、ボタンラベル 40 文字
 
 ## 外部リクエストの検証
 

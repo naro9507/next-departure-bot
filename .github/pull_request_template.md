@@ -20,6 +20,7 @@
 
 - [ ] `bunx tsc --noEmit` がパスする
 - [ ] `bun run lint` がパスする
+- [ ] `bun run test` がパスする
 - [ ]
 
 ## 確認事項
@@ -28,6 +29,8 @@
 - [ ] ハンドラのシグネチャが `(req: IRequest, env: Env) => Promise<Response>` になっている
 - [ ] `@libsql/client/web` を使用している（Node.js 版は Workers 非対応）
 - [ ] JST 時刻の取得に `getJSTTime()` を使用している（直接 `new Date()` を使っていない）
+- [ ] DB クエリを `src/repository/` に書いている（ハンドラに直接 Drizzle を書いていない）
+- [ ] 仕様・ルールの変更を `docs/` と `.claude/rules/` に反映した（`/sync-docs`）
 
 ## 関連 Issue
 

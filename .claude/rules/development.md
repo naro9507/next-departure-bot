@@ -30,12 +30,23 @@ bun run test        # テストがすべて通ること
 - ドキュメント: `docs/<name>`
 - PR は日本語で作成する（`/pr` スラッシュコマンドを使う）
 
-## スラッシュコマンド
+## Claude Code のスキル・フック
 
-| コマンド | 説明 |
-|---------|------|
-| `/update-rules` | セッションの変更を architecture.md と CLAUDE.md に反映 |
-| `/pr` | 日本語で PR を作成 |
+スキルは `.claude/skills/<name>/SKILL.md`、フックは `.claude/settings.json` に定義する（`.claude/commands/` は使わない）。
+
+| スキル | 説明 |
+|-------|------|
+| `/check` | 型チェック・lint・テストをまとめて実行 |
+| `/sync-docs` | コード変更を `docs/`・`.claude/rules/`・`CLAUDE.md`・`README.md` に反映 |
+| `/pr` | 日本語で PR を作成（`/check` と `/sync-docs` を前提とする） |
+| `/deploy` | 本番デプロイ手順（ユーザーが明示的に呼んだときだけ。Claude からは起動しない） |
+| `/import-timetable` | 時刻表 (PDF・画像・URL) を管理画面の「まとめて登録」用テキストに変換 |
+
+| フック | 動作 |
+|-------|------|
+| Stop: `.claude/hooks/check-docs-sync.sh` | `src/`・`terraform/` の最新コミットが docs 側に未反映のときだけ `/sync-docs` を促す。反映不要なら `/sync-docs` が `.git/claude-docs-synced` に記録し、同じ変更では再び促さない |
+
+`.claude/settings.json` の `permissions` で、チェック系コマンドを許可し、シークレットのファイル（`.dev.vars`・`terraform.tfvars`・tfstate）の読み取りを禁止している。
 
 ## LINE / Alexa のローカルテスト
 

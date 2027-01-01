@@ -1,15 +1,32 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(bunx tsc --noEmit)",
+      "Bash(bun run lint)",
+      "Bash(bun run test:*)",
+      "Bash(bun test:*)",
+      "Bash(bun install)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ],
+    "deny": [
+      "Read(./.dev.vars)",
+      "Read(./terraform/terraform.tfvars)",
+      "Read(./terraform/*.tfstate*)",
+      "Bash(wrangler secret:*)"
+    ]
+  },
   "hooks": {
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/update-rules.sh"
-          },
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/update-docs.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-docs-sync.sh",
+            "timeout": 10
           }
         ]
       }

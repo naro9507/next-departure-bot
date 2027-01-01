@@ -44,9 +44,9 @@ terraform/
 
 .claude/
 ├── rules/                 # Claude が自動で読み込むルールファイル群
-├── commands/              # スラッシュコマンド定義
-├── hooks/                 # Stop hook スクリプト
-└── settings.json          # プロジェクトレベル hook 登録
+├── skills/                # スキル (check / sync-docs / pr / deploy / import-timetable)
+├── hooks/                 # check-docs-sync.sh (Stop hook)
+└── settings.json          # hook 登録・permissions (シークレットの読み取り禁止)
 
 .github/
 └── pull_request_template.md  # PR テンプレート (日本語)

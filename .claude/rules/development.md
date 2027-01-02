@@ -3,7 +3,8 @@
 ## コマンド一覧
 
 ```bash
-bun run setup        # 本番環境のセットアップ (DB 作成・スキーマ・デプロイ・シークレット)
+bun run setup        # 本番環境のセットアップ (DB 作成・スキーマ・デプロイ・シークレット・LINE Webhook)
+bun run alexa:deploy # Alexa スキルの作成・更新 (ASK CLI)
 bun run dev          # ローカル開発サーバー起動 (wrangler dev)
 bun run deploy       # Cloudflare Workers にデプロイ
 bun run lint         # oxlint でコードチェック
@@ -45,7 +46,7 @@ bun run test        # テストがすべて通ること
 
 | フック | 動作 |
 |-------|------|
-| Stop: `.claude/hooks/check-docs-sync.sh` | `src/`・`scripts/`・`wrangler.jsonc` の最新コミットが docs 側に未反映のときだけ `/sync-docs` を促す。反映不要なら `/sync-docs` が `.git/claude-docs-synced` に記録し、同じ変更では再び促さない |
+| Stop: `.claude/hooks/check-docs-sync.sh` | `src/`・`scripts/`・`alexa/`・`wrangler.jsonc` の最新コミットが docs 側に未反映のときだけ `/sync-docs` を促す。反映不要なら `/sync-docs` が `.git/claude-docs-synced` に記録し、同じ変更では再び促さない |
 
 `.claude/settings.json` の `permissions` で、チェック系コマンドを許可し、シークレットのファイル（`.dev.vars`・`.prod.vars`）の読み取りと `wrangler secret` の実行を禁止している。
 

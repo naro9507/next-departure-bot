@@ -1,6 +1,6 @@
 ---
 name: sync-docs
-description: コード (src/ scripts/ wrangler.jsonc) の変更を docs/ の仕様書、.claude/rules/、CLAUDE.md、README.md に反映する。API・DB・管理画面・インフラ・設計方針を変えたとき、または Stop hook に促されたときに使う。
+description: コード (src/ scripts/ alexa/ wrangler.jsonc) の変更を docs/ の仕様書、.claude/rules/、CLAUDE.md、README.md に反映する。API・DB・管理画面・インフラ・設計方針を変えたとき、または Stop hook に促されたときに使う。
 allowed-tools: Bash(git log:*), Bash(git diff:*), Bash(git show:*), Bash(git rev-parse:*), Read, Edit, Grep, Glob
 ---
 
@@ -11,7 +11,7 @@ allowed-tools: Bash(git log:*), Bash(git diff:*), Bash(git show:*), Bash(git rev
 ```bash
 git log --oneline -15
 # docs 側の最新コミット以降のコード変更
-git diff --stat "$(git log -1 --format=%H -- docs .claude/rules CLAUDE.md README.md)"..HEAD -- src scripts wrangler.jsonc
+git diff --stat "$(git log -1 --format=%H -- docs .claude/rules CLAUDE.md README.md)"..HEAD -- src scripts alexa wrangler.jsonc
 ```
 
 ## 2. 変更ファイルごとに更新先を決める
@@ -21,7 +21,7 @@ git diff --stat "$(git log -1 --format=%H -- docs .claude/rules CLAUDE.md README
 | `src/handlers/search.ts` / `admin.ts` / `auth.ts` / `line.ts` / `alexa.ts` | `docs/api.md` |
 | `src/db/schema.ts` / `src/repository/` | `docs/database.md`、`.claude/rules/structure.md` の DB スキーマ |
 | `src/handlers/adminPage.ts` | `docs/admin.md` |
-| `scripts/setup.ts` / `wrangler.jsonc` / `.prod.vars.example` | `docs/infrastructure.md`、`.claude/rules/setup.md`、`README.md` のセットアップ |
+| `scripts/` / `alexa/` / `wrangler.jsonc` / `.prod.vars.example` | `docs/infrastructure.md`、`.claude/rules/setup.md`、`README.md` のセットアップ |
 | ファイルの追加・削除 | `.claude/rules/structure.md` |
 | 新しい技術・規約・設計判断 | `.claude/rules/architecture.md` |
 | エンドポイントの追加・削除 | `CLAUDE.md` の早見表、`README.md` |

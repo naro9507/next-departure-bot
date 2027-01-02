@@ -36,3 +36,7 @@ lerna-debug.log*
 
 
 .history
+
+# Alexa: 生成物と ASK CLI の状態 (スキル ID)
+alexa/skill-package/skill.json
+alexa/.ask/

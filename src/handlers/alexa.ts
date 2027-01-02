@@ -130,6 +130,7 @@ export async function handleAlexa(req: IRequest, env: Env): Promise<Response> {
 				return handleGetNextBus(body, env);
 			case "AMAZON.HelpIntent":
 			case "AMAZON.FallbackIntent":
+			case "AMAZON.NavigateHomeIntent":
 				return askAgain(HELP_TEXT);
 			case "AMAZON.StopIntent":
 			case "AMAZON.CancelIntent":

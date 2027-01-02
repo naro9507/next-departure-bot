@@ -1,0 +1,30 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "バス時刻案内",
+      "intents": [
+        {
+          "name": "GetNextBusIntent",
+          "slots": [{ "name": "BusStop", "type": "AMAZON.NUMBER" }],
+          "samples": [
+            "{BusStop}番",
+            "{BusStop}番のバス",
+            "{BusStop}番のバス停",
+            "バス停{BusStop}",
+            "バス停{BusStop}番",
+            "{BusStop}番の次のバス",
+            "{BusStop}番のバスは何時",
+            "{BusStop}番の次のバスは何時",
+            "次のバスは{BusStop}番"
+          ]
+        },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] }
+      ],
+      "types": []
+    }
+  }
+}

@@ -17,7 +17,11 @@ bun install
 turso auth login
 bunx wrangler login
 cp .prod.vars.example .prod.vars   # LINE の値を記入
-bun run setup                      # DB 作成 → スキーマ → デプロイ → シークレット
+bun run setup                      # DB 作成 → スキーマ → デプロイ → シークレット → LINE Webhook
+
+# Alexa を使う場合
+bunx ask-cli configure
+bun run alexa:deploy               # alexa/ のスキル定義を作成・更新し、ALEXA_APP_ID を設定
 ```
 
 処理の詳細は `docs/infrastructure.md`。
@@ -29,6 +33,8 @@ bun run setup                      # DB 作成 → スキーマ → デプロイ
 | `.prod.vars` | 本番のシークレット（`bun run setup` が読む） | 管理外 |
 | `.dev.vars` | ローカル開発（`bun run dev` が読む） | 管理外 |
 | `.prod.vars.example` / `.dev.vars.example` | ひな形 | 管理 |
+
+`.prod.vars` の `WORKER_URL` はスクリプト間の受け渡し用（Workers シークレットにはしない）。
 
 ## シークレット管理の方針
 
@@ -50,6 +56,8 @@ bun run setup                      # DB 作成 → スキーマ → デプロイ
 | Turso DB + トークン | turso CLI | `bun run setup` |
 | DB スキーマ | drizzle-kit | `bun run setup`（または `bun run db:push`） |
 | Workers シークレット | Wrangler | `bun run setup --secrets-only` |
+| LINE Webhook URL | Messaging API | `bun run setup` |
+| Alexa スキル (`alexa/`) | ASK CLI | `bun run alexa:deploy` |
 
 ## 管理画面の保護
 

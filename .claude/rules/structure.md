@@ -33,12 +33,22 @@ test/                      # bun test のユニットテスト (tsc の対象外
 ├── lineMessages.test.ts
 ├── timeTable.test.ts      # インメモリ libSQL で次発検索・削除・一括登録の SQL を検証
 ├── alexa.test.ts          # DB を使わない経路のみ
-├── setup.test.ts          # scripts/setup.ts の .prod.vars 読み込み
+├── setup.test.ts          # .prod.vars の読み書き (scripts/lib.ts)
+├── lineWebhook.test.ts    # LINE Webhook 設定の API 呼び出し
+├── alexaDeploy.test.ts    # マニフェスト生成・スキル ID 読み取り・対話モデルとハンドラの整合
 ├── app.test.ts            # ルーター経由の結合テスト (search / LINE / Alexa / 管理 API / 認証)
 └── helpers/testDb.ts      # インメモリ libSQL (全テーブル) を作るヘルパー
 
 scripts/
-└── setup.ts               # bun run setup: Turso DB 作成・スキーマ適用・デプロイ・シークレット設定
+├── setup.ts               # bun run setup: Turso DB 作成・スキーマ適用・デプロイ・シークレット・LINE Webhook
+├── alexaDeploy.ts         # bun run alexa:deploy: alexa/ を ASK CLI で反映し ALEXA_APP_ID を設定
+├── lineWebhook.ts         # LINE Webhook URL の設定・テスト送信 (Messaging API)
+└── lib.ts                 # .prod.vars の読み書き・コマンド実行
+
+alexa/                     # Alexa スキル定義 (ASK CLI プロジェクト)
+├── ask-resources.json
+├── skill.template.json    # マニフェスト (エンドポイントは __WORKER_URL__)
+└── skill-package/interactionModels/custom/ja-JP.json  # 対話モデル
 
 .prod.vars.example         # 本番シークレットのひな形 (.prod.vars は git 管理外)
 .dev.vars.example          # ローカル開発用のひな形 (.dev.vars は git 管理外)

@@ -29,6 +29,7 @@ bun run setup     # DB 作成 → スキーマ → デプロイ → シークレ
 bun run deploy                  # コード
 bun run setup                   # スキーマを変えたとき (db:push を含む)
 bun run setup --secrets-only    # シークレットを変えたとき
+bun run alexa:deploy            # alexa/ (スキル定義) を変えたとき。初回は bunx ask-cli configure が必要
 ```
 
 ## 3. 動作確認
@@ -40,7 +41,7 @@ curl -s "https://<worker>.workers.dev/admin/api/auth/status"  # {"registered":..
 
 ユーザーに実機で確認してもらう:
 - 初回のみ: `/admin` で `.prod.vars` の `ADMIN_API_TOKEN` を使ってパスキーを登録
-- LINE Developers Console の Webhook「検証」が成功する / LINE で番号を送るとカードが返る
+- setup の出力で LINE の「テスト送信 OK」が出ている / LINE で番号を送るとカードが返る
 - Alexa シミュレータで `GetNextBusIntent` が応答する
 
 ## 4. 報告

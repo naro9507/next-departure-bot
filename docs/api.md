@@ -260,7 +260,7 @@ LINE プラットフォームからのイベントを受信する。
 
 ### POST /alexa
 
-Alexa Skills Kit からのリクエストを処理する。
+Alexa Skills Kit からのリクエストを処理する。スキル定義（呼び出し名・対話モデル）は `alexa/`（[infrastructure.md](./infrastructure.md)）。
 
 **リクエスト検証**
 
@@ -278,7 +278,7 @@ Alexa Skills Kit からのリクエストを処理する。
 |------|------|
 | `LaunchRequest` | バス停番号を尋ねる（セッション継続 + reprompt） |
 | `IntentRequest` / `GetNextBusIntent` | スロット `BusStop`（数値）のバス停の次の発車時刻を返す |
-| `IntentRequest` / `AMAZON.HelpIntent`, `AMAZON.FallbackIntent` | 使い方を案内（セッション継続） |
+| `IntentRequest` / `AMAZON.HelpIntent`, `AMAZON.FallbackIntent`, `AMAZON.NavigateHomeIntent` | 使い方を案内（セッション継続） |
 | `IntentRequest` / `AMAZON.StopIntent`, `AMAZON.CancelIntent` | セッション終了 |
 | `SessionEndedRequest` | 空の `response` を返す（音声なし） |
 

@@ -1,0 +1,42 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "publishingInformation": {
+      "locales": {
+        "ja-JP": {
+          "name": "バス時刻案内",
+          "summary": "バス停番号を言うと、次のバスの発車時刻を教えます。",
+          "description": "登録したバス停の次の発車時刻と、あと何分で来るかを案内します。平日・土曜・休日のダイヤを自動で切り替えます。",
+          "examplePhrases": [
+            "アレクサ、バス時刻案内を開いて",
+            "1番",
+            "2番のバス"
+          ],
+          "keywords": ["バス", "時刻表", "発車時刻"]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["JP"],
+      "category": "NAVIGATION_AND_TRIP_PLANNERS",
+      "testingInstructions": "バス停番号 (例: 1番) を言うと次の発車時刻を答えます。"
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "__WORKER_URL__/alexa",
+          "sslCertificateType": "Wildcard"
+        }
+      }
+    },
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {
+        "ja-JP": {}
+      }
+    }
+  }
+}

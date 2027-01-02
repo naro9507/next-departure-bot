@@ -1,9 +1,9 @@
 #!/bin/bash
-# Stop hook: コード (src/ scripts/ wrangler.jsonc) の変更が docs / rules に未反映なら /sync-docs を促す。
+# Stop hook: コード (src/ scripts/ alexa/ wrangler.jsonc) の変更が docs / rules に未反映なら /sync-docs を促す。
 #
 # 次のどれかに当てはまれば何もしない (毎ターン鳴らないようにする):
 #   - この hook による再実行中 (stop_hook_active)
-#   - src/ scripts/ wrangler.jsonc に触れた最新コミットより後に docs/ .claude/rules/ CLAUDE.md README.md をコミット済み
+#   - src/ scripts/ alexa/ wrangler.jsonc に触れた最新コミットより後に docs/ .claude/rules/ CLAUDE.md README.md をコミット済み
 #   - /sync-docs が「反映不要」と判断して記録したコミット以前の変更しかない
 #     (記録先: .git/claude-docs-synced — git 管理外)
 
@@ -16,7 +16,7 @@ fi
 cd "${CLAUDE_PROJECT_DIR:-$(pwd)}" 2>/dev/null || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-code_commit=$(git log -1 --format=%H -- src scripts wrangler.jsonc 2>/dev/null)
+code_commit=$(git log -1 --format=%H -- src scripts alexa wrangler.jsonc 2>/dev/null)
 [[ -z "$code_commit" ]] && exit 0
 
 # docs 側の最新コミットがコード変更を含んでいれば反映済み

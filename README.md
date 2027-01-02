@@ -19,7 +19,7 @@ Cloudflare Workers と Turso の無料枠だけで動く（独自ドメイン不
 ## 機能
 
 - **LINE Bot**: バス停番号を送ると、バス停名・次の便（あと何分）・その後の便をカードで返信。バス停はボタンで選べる
-- **Alexa スキル**: 「次のバスは？」で音声案内
+- **Alexa スキル**: 「アレクサ、バス時刻案内を開いて」→「1番」で音声案内
 - **管理画面** (`/admin`): バス停・時刻表をブラウザから編集（時刻表の貼り付けによる一括登録に対応）
 - 平日 / 土曜 / 休日で時刻表を自動切り替え（JST 基準、祝日・振替休日にも対応）
 - 日付をまたいだ直後は前日ダイヤの深夜便（24:xx）も案内
@@ -80,19 +80,37 @@ bun run setup
 2. DB スキーマを適用（`drizzle-kit push`）
 3. Worker をデプロイ（`https://next-departure-bot.<subdomain>.workers.dev`）
 4. Workers シークレットを設定（`wrangler secret bulk`）。`ADMIN_API_TOKEN` が空なら生成して `.prod.vars` に保存
+5. LINE の Webhook URL を `https://<worker>/line` に設定し、LINE からテスト送信して応答を確認（Messaging API）
 
 ### 4. 仕上げ
 
 1. `https://<worker>/admin` を開き、`.prod.vars` の `ADMIN_API_TOKEN` でパスキーを登録
 2. バス停と時刻表を登録（「まとめて登録」に時刻表を貼り付け）
-3. **LINE**: LINE Developers Console の Webhook URL に `https://<worker>/line` を設定し「Webhook の利用」をオン。LINE 公式アカウントの自動応答メッセージはオフ
-4. **Alexa**: カスタムスキル（日本語）を作り、エンドポイントに `https://<worker>/alexa` を設定（証明書は「ワイルドカード証明書のサブドメイン」を選択）。インテント `GetNextBusIntent` にスロット `BusStop`（`AMAZON.NUMBER`）を定義。スキル ID を `.prod.vars` の `ALEXA_APP_ID` に書いて `bun run setup --secrets-only`
+3. **LINE**: Webhook URL は setup が設定済み。LINE Developers Console で「Webhook の利用」がオンか確認し（オフなら setup が警告する）、LINE Official Account Manager の応答設定で「応答メッセージ」をオフ
+
+### Alexa（使う場合）
+
+スキル定義（マニフェスト・対話モデル）は `alexa/` にあり、ASK CLI で作成・更新する。
+
+```bash
+bunx ask-cli configure      # 初回のみ。ブラウザで Amazon 開発者アカウントにログイン (AWS の設定は「No」)
+bun run alexa:deploy
+```
+
+1. `alexa/skill.template.json` のエンドポイントに `.prod.vars` の `WORKER_URL` を入れて `alexa/skill-package/skill.json` を生成
+2. `ask deploy` でスキルを作成（2 回目以降は更新）し、対話モデルをビルド
+3. 開発ステージでテストを有効化
+4. スキル ID を `.prod.vars` の `ALEXA_APP_ID` に保存し、Workers シークレットを更新
+
+同じ Amazon アカウントの Echo や Alexa アプリで「アレクサ、バス時刻案内を開いて」と話しかけると使える（公開申請は不要）。
+呼び出し名や例文を変えるときは `alexa/` の JSON を編集して `bun run alexa:deploy`。
 
 ### 2 回目以降
 
 ```bash
 bun run deploy                  # コードを変えたとき
 bun run setup --secrets-only    # .prod.vars を変えたとき
+bun run alexa:deploy            # alexa/ を変えたとき
 bun run setup                   # スキーマを変えたとき (db:push も実行される)
 ```
 
@@ -108,7 +126,8 @@ bun run dev
 ## コマンド一覧
 
 ```bash
-bun run setup        # 本番環境のセットアップ (DB 作成・スキーマ・デプロイ・シークレット)
+bun run setup        # 本番環境のセットアップ (DB 作成・スキーマ・デプロイ・シークレット・LINE Webhook)
+bun run alexa:deploy # Alexa スキルの作成・更新 (ASK CLI)
 bun run dev          # ローカル開発サーバー起動
 bun run deploy       # Cloudflare Workers にデプロイ
 bun run lint         # oxlint でコードチェック

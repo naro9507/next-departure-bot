@@ -6,8 +6,11 @@
 LINE_CHANNEL_SECRET=your-line-channel-secret
 LINE_CHANNEL_ACCESS_TOKEN=your-line-channel-access-token
 
-# Alexa スキル ID (amzn1.ask.skill.xxxx)。使わなければ空のまま
+# Alexa スキル ID (amzn1.ask.skill.xxxx)。bun run alexa:deploy が書き込む。使わなければ空のまま
 ALEXA_APP_ID=
 
 # 初回のパスキー登録用トークン。空なら setup がランダムに生成してここに書き込む
 ADMIN_API_TOKEN=
+
+# デプロイ先 (https://<name>.<subdomain>.workers.dev)。bun run setup が書き込む。シークレットにはしない
+WORKER_URL=
